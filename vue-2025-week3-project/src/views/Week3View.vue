@@ -3,7 +3,11 @@
         <div class="container mt-5">
             <div class="row">
                 <!-- 品項清單 -->
-                <div class="col-md-4">
+                 <ProductList
+                    :data="data"
+                    :add-cart="addCart"
+                 />
+                <!-- <div class="col-md-4">
                     <div class="list-group">
                         <a href="#" class="list-group-item list-group-item-action" v-for="item in data" :key="item.id" @click="addCart(item)">
                             <div class="d-flex w-100 justify-content-between">
@@ -13,9 +17,17 @@
                             <p class="mb-1">{{ item.description }}</p>
                         </a>
                     </div>
-                </div>
+                </div> -->
                 <!-- 購物車清單 -->
-                <div class="col-md-8">
+                 <CartCard 
+                    :cart="cart"
+                    :order="order"
+                    v-model:remark="remark"
+                    @update:cart="(newCart) => (cart.value = newCart)"
+                    @create-order="createOrder"
+                    @reset-cart="resetCart"
+                 />
+                <!-- <div class="col-md-8">
                     <table class="table">
                         <thead>
                             <tr>
@@ -71,11 +83,14 @@
                             <button class="btn btn-primary" @click.prevent="createOder">送出</button>
                         </div>
                     </div>
-                </div>
+                </div> -->
             </div>
             <hr />
             <!-- 訂單明細 -->
-            <div class="row justify-content-center">
+             <OrderCard 
+                :order="order"
+             />
+            <!-- <div class="row justify-content-center">
                 <div class="col-8">
                     <div v-if="!order.id" class="alert alert-dark text-center" role="alert">
                         尚未建立訂單
@@ -108,7 +123,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
         </div>
     </div>
 
@@ -116,6 +131,9 @@
 
 <script setup>
 import { computed, ref } from 'vue';
+import ProductList from '@/components/ProductList.vue';
+import CartCard from '@/components/CartCard.vue';
+import OrderCard from '@/components/OrderCard.vue';
 
 const data = [
     {
@@ -167,6 +185,7 @@ const data = [
         price: 60
     }
 ]
+
 // 新增購物車品項
 const cart = ref([]);
 const addCart = (item) => {
@@ -178,54 +197,61 @@ const addCart = (item) => {
         quantity: 1,
     })    
 }
-// 刪除品項
-const deleteCartItem = (id) => {
-    cart.value.forEach((item, index) => {
-        if(item.id === id) {
-            cart.value.splice(index, 1);
-        }
-    });
-}
+// // 刪除品項
+// const deleteCartItem = (id) => {
+//     cart.value.forEach((item, index) => {
+//         if(item.id === id) {
+//             cart.value.splice(index, 1);
+//         }
+//     });
+// }
 
-// 更新數量
-const updateCart = (item) => {
-  cart.value.forEach((cartItem) => {
-    if (cartItem.id === item.id) {
-      cartItem.quantity = parseInt(item.quantity);
-    }
-  });
-};
-// 小計
-const itemSubtotal = (item) => {
-    return item.price * item.quantity;
-}
-// 總計
+// // 更新數量
+// const updateCart = (item) => {
+//   cart.value.forEach((cartItem) => {
+//     if (cartItem.id === item.id) {
+//       cartItem.quantity = parseInt(item.quantity);
+//     }
+//   });
+// };
+// // 小計
+// const itemSubtotal = (item) => {
+//     return item.price * item.quantity;
+// }
+// // 總計
+// // const total = computed(() => {
+// //     return cart.value.reduce((prev, curr) => {
+// //         return prev + curr.price * curr.quantity;
+// //     }, 0);
+// // })
 // const total = computed(() => {
-//     return cart.value.reduce((prev, curr) => {
-//         return prev + curr.price * curr.quantity;
-//     }, 0);
+//     let sum = 0;
+//     cart.value.forEach((item) => {
+//         sum += item.price * item.quantity;
+//     });
+//     return sum;
 // })
-const total = computed(() => {
-    let sum = 0;
-    cart.value.forEach((item) => {
-        sum += item.price * item.quantity;
-    });
-    return sum;
-})
 
 // 備註
 const remark = ref('');
 // 送出訂單
 const order = ref({});
-const createOder = () => {
-    order.value = {
-        id: new Date().getTime(),
-        cart: cart.value,
-        remark: remark.value,
-        total: total.value
-    }
+// const createOder = () => {
+//     order.value = {
+//         id: new Date().getTime(),
+//         cart: cart.value,
+//         remark: remark.value,
+//         total: total.value
+//     }
+//     cart.value = [];
+//     remark.value = '';
+// }
+const createOrder = (newOrder) => {
+    order.value = newOrder;
+}
+
+const resetCart = () => {
     cart.value = [];
-    remark.value = '';
 }
 
 </script>
